@@ -20,6 +20,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +49,7 @@ private fun hname(date:LocalDate,l:String):String? {val n=holidays[date.toString
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);makeChannel(this);setContent{CalendarApp()}}}
 @Composable private fun CalendarApp(){
  val c=androidx.compose.ui.platform.LocalContext.current;val p=remember{c.getSharedPreferences("momo_mimi_calendar",Context.MODE_PRIVATE)}
- var lang by remember{mutableStateOf(p.getString("language","en")?:"en")};var loading by remember{mutableStateOf(true)};LaunchedEffect(Unit){delay(1500);loading=false}
+ var lang by remember{mutableStateOf(p.getString("language","en")?:"en")};var loading by remember{mutableStateOf(true)};LaunchedEffect(Unit){delay(4400);loading=false}
  var month by remember{mutableStateOf(YearMonth.now())};var selected by remember{mutableStateOf(LocalDate.now())};var note by remember(selected){mutableStateOf(p.getString("note_"+selected.toString(),"")?:"")};var draft by remember{mutableStateOf("")}
  var noteDialog by remember{mutableStateOf(false)};var yearDialog by remember{mutableStateOf(false)};var yearText by remember{mutableStateOf(month.year.toString())};var settings by remember{mutableStateOf(false)}
  var sat by remember{mutableStateOf(p.getBoolean("saturday_off",true))}
@@ -54,11 +58,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  val cells=buildList<Int?>{repeat(month.atDay(1).dayOfWeek.value-1){add(null)};for(d in 1..month.lengthOfMonth())add(d);while(size%7!=0)add(null)}
  val holiday=hname(selected,lang);val weekend=selected.dayOfWeek.value==7||(sat&&selected.dayOfWeek.value==6);val off=holiday!=null||weekend
  MaterialTheme(colorScheme=lightColorScheme(primary=pink,secondary=ink,background=bg)){Surface(Modifier.fillMaxSize(),color=bg){
- if(loading)Column(Modifier.fillMaxSize().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
- Image(painterResource(R.drawable.momo_mimi_characters),null,Modifier.fillMaxWidth().height(300.dp),contentScale=ContentScale.Fit)
- Text("MOMO  ✦  MIMI",color=ink,fontSize=28.sp,fontWeight=FontWeight.Black);Text(t(lang,"loading"),color=gray)
- Spacer(Modifier.height(16.dp));LinearProgressIndicator(Modifier.width(140.dp).clip(CircleShape),color=pink,trackColor=blush)
- }else Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(17.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+ if(loading) SplashScreen(lang) else Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(17.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
  Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("MOMO & MIMI  /  CALENDAR",color=pink,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.3.sp);Text(t(lang,"all"),color=ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold);Text(t(lang,"subtitle"),color=gray,fontSize=12.sp)}
  Surface(shape=RoundedCornerShape(15.dp),color=Color.White,modifier=Modifier.clickable{settings=true}){Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.Language,null,tint=pink);Spacer(Modifier.width(5.dp));Text(lang.uppercase(),color=ink,fontWeight=FontWeight.Bold)}}}
  Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Summary(t(lang,"off"),offCount.toString(),"✿",blush,Color(0xFFC65D81),Modifier.weight(1f));Summary(t(lang,"work"),(month.lengthOfMonth()-offCount).toString(),"☀",mint,Color(0xFF4A9476),Modifier.weight(1f))}
@@ -88,6 +88,53 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  if(settings)AlertDialog(onDismissRequest = {settings=false},title = {Text(t(lang,"settings"))},text = {Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(t(lang,"language"),fontWeight=FontWeight.Bold);listOf("en" to "English","ja" to "日本語","my" to "မြန်မာ").forEach{(code,label)->Row(Modifier.fillMaxWidth().clickable{lang=code;p.edit().putString("language",code).apply()}.padding(7.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=lang==code,onClick = {lang=code;p.edit().putString("language",code).apply()});Text(label,color=ink)}};HorizontalDivider();Row(verticalAlignment=Alignment.CenterVertically){Text(t(lang,"sat"),Modifier.weight(1f),fontSize=12.sp);Switch(checked=sat,onCheckedChange = {sat=it;p.edit().putBoolean("saturday_off",it).apply()})}}},confirmButton = {TextButton(onClick = {settings=false}){Text(t(lang,"close"))}})
  }
 }
+
+@Composable private fun SplashScreen(lang:String){
+ val progress by animateFloatAsState(1f,animationSpec=tween(4200),label="splashProgress")
+ Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF3C86E8),Color(0xFF1C4EA3),Color(0xFF102A63))))){
+  Box(Modifier.fillMaxWidth().fillMaxHeight(.30f).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color(0xFF99C8FA),Color(0xFFE5F3FF))),RoundedCornerShape(topStart=90.dp,topEnd=90.dp)))
+  Text("🌸",Modifier.align(Alignment.TopStart).padding(18.dp),fontSize=30.sp)
+  Text("🌸",Modifier.align(Alignment.TopEnd).padding(20.dp),fontSize=30.sp)
+  Text("❄      ❄          ❄",Modifier.align(Alignment.TopCenter).padding(top=105.dp),color=Color.White,fontSize=20.sp)
+  Column(Modifier.fillMaxSize().padding(horizontal=22.dp,vertical=34.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween){
+   Column(horizontalAlignment=Alignment.CenterHorizontally){
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
+     Text("Momo",fontSize=35.sp,fontWeight=FontWeight.Black,color=Color(0xFF9EDBFF))
+     Text("and",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Color.White)
+     Text("Mimi",fontSize=35.sp,fontWeight=FontWeight.Black,color=Color(0xFFFFA8D0))
+    }
+    Surface(color=Color(0xFFC87B3B),shape=RoundedCornerShape(16.dp),border=BorderStroke(3.dp,Color(0xFFFFF6E8)),shadowElevation=7.dp){
+     Text("🌸  Calendar  🌸",Modifier.padding(horizontal=24.dp,vertical=7.dp),color=Color(0xFFFFF4DF),fontSize=23.sp,fontWeight=FontWeight.ExtraBold)
+    }
+   }
+   Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)){
+    Text("💕",fontSize=27.sp)
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.Bottom){
+     Column(horizontalAlignment=Alignment.CenterHorizontally){Text("🧸",fontSize=104.sp);Text("Momo",color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp)}
+     Column(horizontalAlignment=Alignment.CenterHorizontally){Text("🎀",fontSize=26.sp);Text("🐻",fontSize=104.sp);Text("Mimi",color=Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp)}
+    }
+    Surface(color=Color(0xFFFFFAF3),shape=RoundedCornerShape(12.dp),shadowElevation=9.dp){
+     Row(Modifier.padding(horizontal=18.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically){
+      Icon(Icons.Default.CalendarMonth,null,tint=Color(0xFFC87B3B),modifier=Modifier.size(32.dp))
+      Spacer(Modifier.width(12.dp))
+      Column(verticalArrangement=Arrangement.spacedBy(5.dp)){repeat(2){Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){repeat(6){Box(Modifier.size(width=19.dp,height=9.dp).clip(RoundedCornerShape(3.dp)).background(if(it==3)Color(0xFFFF83AC) else Color(0xFFE7DCCF)))}}}}
+      Spacer(Modifier.width(8.dp));Text("❤️",fontSize=22.sp)
+     }
+    }
+   }
+   Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)){
+    BoxWithConstraints(Modifier.fillMaxWidth().height(34.dp).shadow(5.dp,CircleShape).clip(CircleShape).background(Color(0xFF24151B)).border(3.dp,Color(0xFFFFF2E6),CircleShape).padding(3.dp)){
+     val track=maxWidth
+     Box(Modifier.fillMaxHeight().width(track*progress).clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFFFF69B4),Color(0xFFFF99CC)))))
+     Box(Modifier.offset(x=(track-34.dp)*progress).size(34.dp).clip(CircleShape).background(Color(0xFF3A1D12)).border(2.dp,Color(0xFFFFF4E8),CircleShape),contentAlignment=Alignment.Center){Text("🐾",fontSize=20.sp)}
+    }
+    Text(if(lang=="my")"ဖွင့်လှစ်နေပါသည်..." else if(lang=="ja")"読み込み中..." else "Loading...",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
+    Text("🌸     🐾     🌸",color=Color.White,fontSize=17.sp)
+   }
+  }
+ }
+}
+
 @Composable private fun Summary(label:String,value:String,mark:String,color:Color,fg:Color,mod:Modifier){Card(mod,shape=RoundedCornerShape(21.dp),colors=CardDefaults.cardColors(containerColor=color)){Column(Modifier.padding(14.dp)){Text(mark,color=fg,fontSize=18.sp);Text(value,color=fg,fontSize=28.sp,fontWeight=FontWeight.ExtraBold);Text(label,color=ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}}
 @Composable private fun Dot(color:Color,label:String){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){Box(Modifier.size(7.dp).clip(CircleShape).background(color));Text(label,color=gray,fontSize=9.sp)}}
 private const val CHANNEL="momo_note_reminders"
