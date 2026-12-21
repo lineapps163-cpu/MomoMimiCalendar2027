@@ -202,7 +202,7 @@ fun MomoMimiCalendar() {
 
 @Composable
 private fun Legend(color: Color, label: String) {
- Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+ Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(end = 6.dp)) {
   Box(Modifier.size(8.dp).clip(CircleShape).background(color)); Text(label, color = Muted, fontSize = 9.sp, maxLines = 1)
  }
 }
