@@ -1,6 +1,7 @@
 package com.momomimi.calendar2027
 
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -47,7 +48,9 @@ class MainActivity : ComponentActivity() {
 fun MomoMimiCalendar() {
     var month by remember { mutableStateOf(YearMonth.of(2027, 1)) }
     var selected by remember { mutableStateOf(LocalDate.of(2027, 1, 1)) }
-    var note by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("calendar_notes_2027", android.content.Context.MODE_PRIVATE) }
+    var note by remember(selected) { mutableStateOf(preferences.getString(selected.toString(), "") ?: "") }
     var showNote by remember { mutableStateOf(false) }
 
     MaterialTheme(colorScheme = lightColorScheme(primary = Pink, secondary = Cocoa, background = Cream)) {
@@ -107,7 +110,7 @@ fun MomoMimiCalendar() {
                         Column(Modifier.weight(1f)) {
                             Text("YOUR SELECTED DAY", color = Muted, fontSize = 10.sp)
                             Text(selected.dayOfMonth.toString() + " " + selected.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH), color = Cocoa, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                            Text("2027 · Add a little memory", color = Muted, fontSize = 11.sp)
+                            Text(if (preferences.contains(selected.toString())) "Saved memory ♥" else "2027 · Add a little memory", color = Muted, fontSize = 11.sp)
                         }
                         FilledTonalButton(onClick = { showNote = true }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color.White)) {
                             Icon(Icons.Default.EditNote, contentDescription = null)
@@ -124,7 +127,7 @@ fun MomoMimiCalendar() {
         onDismissRequest = { showNote = false },
         title = { Text("A note for " + selected.toString()) },
         text = { OutlinedTextField(value = note, onValueChange = { note = it }, placeholder = { Text("Write a little memory...") }, minLines = 3) },
-        confirmButton = { TextButton(onClick = { showNote = false }) { Text("Save") } },
+        confirmButton = { TextButton(onClick = { preferences.edit().putString(selected.toString(), note).apply(); showNote = false }) { Text("Save") } },
         dismissButton = { TextButton(onClick = { showNote = false }) { Text("Close") } }
     )
 }
