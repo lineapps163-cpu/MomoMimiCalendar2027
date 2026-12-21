@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +47,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MomoMimiCalendar() {
+    var isLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(1800)
+        isLoading = false
+    }
     var month by remember { mutableStateOf(YearMonth.of(2027, 1)) }
     var selected by remember { mutableStateOf(LocalDate.of(2027, 1, 1)) }
     val context = LocalContext.current
@@ -55,7 +61,9 @@ fun MomoMimiCalendar() {
 
     MaterialTheme(colorScheme = lightColorScheme(primary = Pink, secondary = Cocoa, background = Cream)) {
         Surface(Modifier.fillMaxSize(), color = Cream) {
-            Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (isLoading) {
+                LoadingScreen()
+            } else Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Momo & Mimi", fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, color = Cocoa)
@@ -145,5 +153,26 @@ private fun CharacterTile(name: String, caption: String, emoji: String, modifier
                 Text(caption, color = Muted, fontSize = 10.sp)
             }
         }
+    }
+}
+
+
+@Composable
+private fun LoadingScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().background(Cream).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("🧸", fontSize = 76.sp)
+            Text("🎀", fontSize = 76.sp)
+        }
+        Spacer(Modifier.height(24.dp))
+        Text("Momo & Mimi", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Cocoa)
+        Spacer(Modifier.height(8.dp))
+        Text("Getting your lovely days ready...", fontSize = 13.sp, color = Muted)
+        Spacer(Modifier.height(28.dp))
+        CircularProgressIndicator(color = Pink, strokeWidth = 3.dp)
     }
 }
