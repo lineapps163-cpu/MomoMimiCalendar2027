@@ -1,23 +1,43 @@
 # Momo & Mimi Calendar 2027
 
-An Android starter app built with Kotlin and Jetpack Compose.
+Android calendar and local reminder app built with Kotlin and Jetpack Compose.
 
-## Included
-- 2027 calendar, January through December
-- Previous/next month navigation within 2027
-- Select a date
-- Note-entry dialog (prototype UI; notes are not saved permanently yet)
-- Momo and Mimi themed character cards
+## Website downloads
+The GitHub Pages site is published from the `/docs` folder:
+- Download page: https://lineapps163-cpu.github.io/MomoMimiCalendar2027/
+- Privacy policy: https://lineapps163-cpu.github.io/MomoMimiCalendar2027/privacy-policy.html
 
-## Open in Android Studio
-1. Open this repository folder in Android Studio.
-2. Use JDK 17 and allow Gradle sync.
-3. Run the app configuration on an Android device or emulator.
+The Download APK link points to the latest GitHub Release asset. A signed release is published only after the release workflow succeeds.
 
-## Next steps
-- Add persistent notes and reminders using Room or DataStore.
-- Schedule notifications.
-- Add the supplied Momo and Mimi artwork as app assets.
-- Add true animated 3D characters using glTF and a 3D rendering runtime.
+## Release signing setup (required once)
+Create a private Android release keystore and store it safely outside this repository. Never commit the keystore or passwords.
 
-Version: 0.1.0 (starter)
+Add these repository Actions secrets:
+- `ANDROID_KEYSTORE_BASE64`: base64-encoded keystore file
+- `ANDROID_KEY_ALIAS`: key alias
+- `ANDROID_KEYSTORE_PASSWORD`: keystore password
+- `ANDROID_KEY_PASSWORD`: key password
+
+Keep at least two secure offline backups of the keystore and credentials. Losing the signing key can prevent existing direct-download users from installing future updates over the current app.
+
+Run the **Signed Android release** workflow with a version tag such as `v0.2.0`, or push that tag. The workflow builds and verifies a signed APK, builds an AAB, creates a SHA-256 checksum, and attaches the files to a GitHub Release.
+
+## Build locally
+Use JDK 17 and Android SDK platform 35:
+```sh
+gradle :app:assembleDebug
+```
+
+## Important test checklist
+Before public distribution, test on real Android devices:
+- Save, edit, and clear notes; force-close and reopen the app.
+- Schedule a reminder for a future time and confirm delivery.
+- Deny and grant notification permission on Android 13+.
+- Check notification behavior with battery optimization and Do Not Disturb settings.
+- Confirm notes survive app updates signed with the same key.
+- Check offline operation, all three languages, and different screen sizes.
+
+Automated CI build/signature verification is not a substitute for physical-device testing.
+
+## Current version
+0.2.0 (release preparation)
