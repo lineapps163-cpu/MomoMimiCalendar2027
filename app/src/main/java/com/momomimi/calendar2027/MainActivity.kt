@@ -149,14 +149,14 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
    }
   }
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-   HeroAction("Today","今日","ယနေ့",Icons.Default.Today,Modifier.weight(1f),onToday)
-   HeroAction("Add note","メモ","မှတ်စု",Icons.Default.EditNote,Modifier.weight(1f),onNote)
-   HeroAction("Settings","設定","ဆက်တင်",Icons.Default.Tune,Modifier.weight(1f),onSettings)
+   HeroAction(lang,"Today","今日","ယနေ့",Icons.Default.Today,Modifier.weight(1f),onToday)
+   HeroAction(lang,"Add note","メモ","မှတ်စု",Icons.Default.EditNote,Modifier.weight(1f),onNote)
+   HeroAction(lang,"Settings","設定","ဆက်တင်",Icons.Default.Tune,Modifier.weight(1f),onSettings)
   }
  }
 }
-@Composable private fun HeroAction(enLabel:String,jaLabel:String,myLabel:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier,onClick:()->Unit){
- val label=when(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language){"my"->myLabel;"ja"->jaLabel;else->enLabel}
+@Composable private fun HeroAction(lang:String,enLabel:String,jaLabel:String,myLabel:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier,onClick:()->Unit){
+ val label=when(lang){"my"->myLabel;"ja"->jaLabel;else->enLabel}
  Surface(modifier=modifier.clickable(onClick=onClick),shape=RoundedCornerShape(16.dp),color=Color.White,border=BorderStroke(1.dp,blue.copy(alpha=.16f)),shadowElevation=1.dp){
   Column(Modifier.padding(vertical=10.dp,horizontal=5.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
    Icon(icon,null,tint=blue,modifier=Modifier.size(19.dp));Text(label,color=ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
