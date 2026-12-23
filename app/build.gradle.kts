@@ -13,7 +13,27 @@ android {
         versionCode = 2
         versionName = "0.2.0"
     }
-    signingConfigs {\n        create("release") {\n            val storePath = providers.gradleProperty("RELEASE_STORE_FILE").orNull\n            val storePass = providers.gradleProperty("RELEASE_STORE_PASSWORD").orNull\n            val alias = providers.gradleProperty("RELEASE_KEY_ALIAS").orNull\n            val keyPass = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull\n            if (!storePath.isNullOrBlank() && !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()) {\n                storeFile = file(storePath)\n                storePassword = storePass\n                keyAlias = alias\n                keyPassword = keyPass\n            }\n        }\n    }\n    buildTypes {\n        getByName("release") {\n            signingConfig = signingConfigs.getByName("release")\n            isMinifyEnabled = false\n        }\n    }\n    buildFeatures { compose = true }
+    signingConfigs {
+        create("release") {
+            val storePath = providers.gradleProperty("RELEASE_STORE_FILE").orNull
+            val storePass = providers.gradleProperty("RELEASE_STORE_PASSWORD").orNull
+            val alias = providers.gradleProperty("RELEASE_KEY_ALIAS").orNull
+            val keyPass = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
+            if (!storePath.isNullOrBlank() && !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
+    }
+    buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
