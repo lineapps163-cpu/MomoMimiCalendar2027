@@ -61,6 +61,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  if(loading) SplashScreen(lang) else Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal=18.dp,vertical=16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
  Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("✦  MOMO & MIMI  •  CALENDAR",color=blue,fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.3.sp);Text(t(lang,"all"),color=ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold);Text(t(lang,"subtitle"),color=gray,fontSize=12.sp)}
  Surface(shape=RoundedCornerShape(15.dp),color=Color.White,modifier=Modifier.clickable{settings=true}){Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.Language,null,tint=pink);Spacer(Modifier.width(5.dp));Text(lang.uppercase(),color=ink,fontWeight=FontWeight.Bold)}}}
+ PremiumHero(lang=lang,onToday={month=YearMonth.now();selected=LocalDate.now()},onNote={draft=note;noteDialog=true},onSettings={settings=true})
  Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Summary(t(lang,"off"),offCount.toString(),"✿",blush,Color(0xFFC65D81),Modifier.weight(1f));Summary(t(lang,"work"),(month.lengthOfMonth()-offCount).toString(),"☀",mint,Color(0xFF4A9476),Modifier.weight(1f))}
  Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=Color.White),border=BorderStroke(1.dp,blue.copy(alpha=.10f)),elevation=CardDefaults.cardElevation(3.dp)){Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
  Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick = {month=month.minusMonths(1);selected=month.atDay(1)}){Icon(Icons.Default.ChevronLeft,null,tint=ink)}
@@ -135,6 +136,33 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  }
 }
 
+@Composable private fun PremiumHero(lang:String,onToday:()->Unit,onNote:()->Unit,onSettings:()->Unit){
+ val headline=if(lang=="my")"နေ့ရက်တိုင်းကို လှပစွာ စီစဉ်ပါ" else if(lang=="ja")"毎日をもっと素敵に" else "Make every day lovely"
+ val sub=if(lang=="my")"Momo နဲ့ Mimi တို့နဲ့အတူ" else if(lang=="ja")"Momo と Mimi と一緒に" else "Plan your moments with Momo & Mimi"
+ Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
+  Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp)).background(Brush.linearGradient(listOf(Color(0xFF6D9EF8),Color(0xFF9B8FEF),Color(0xFFEC78B5)))).padding(18.dp)){
+   Column(verticalArrangement=Arrangement.spacedBy(7.dp)){
+    Text("✦  MOMO & MIMI CLUB",color=Color.White.copy(alpha=.88f),fontSize=10.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.5.sp)
+    Text(headline,color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
+    Text(sub,color=Color.White.copy(alpha=.92f),fontSize=12.sp)
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){Text("🧸   🎀",fontSize=31.sp)}
+   }
+  }
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+   HeroAction("Today","今日","ယနေ့",Icons.Default.Today,Modifier.weight(1f),onToday)
+   HeroAction("Add note","メモ","မှတ်စု",Icons.Default.EditNote,Modifier.weight(1f),onNote)
+   HeroAction("Settings","設定","ဆက်တင်",Icons.Default.Tune,Modifier.weight(1f),onSettings)
+  }
+ }
+}
+@Composable private fun HeroAction(enLabel:String,jaLabel:String,myLabel:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier,onClick:()->Unit){
+ val label=when(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language){"my"->myLabel;"ja"->jaLabel;else->enLabel}
+ Surface(modifier=modifier.clickable(onClick=onClick),shape=RoundedCornerShape(16.dp),color=Color.White,border=BorderStroke(1.dp,blue.copy(alpha=.16f)),shadowElevation=1.dp){
+  Column(Modifier.padding(vertical=10.dp,horizontal=5.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
+   Icon(icon,null,tint=blue,modifier=Modifier.size(19.dp));Text(label,color=ink,fontSize=10.sp,fontWeight=FontWeight.Bold)
+  }
+ }
+}
 @Composable private fun Summary(label:String,value:String,mark:String,color:Color,fg:Color,mod:Modifier){Card(mod,shape=RoundedCornerShape(21.dp),colors=CardDefaults.cardColors(containerColor=color)){Column(Modifier.padding(14.dp)){Text(mark,color=fg,fontSize=18.sp);Text(value,color=fg,fontSize=28.sp,fontWeight=FontWeight.ExtraBold);Text(label,color=ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}}
 @Composable private fun Dot(color:Color,label:String){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){Box(Modifier.size(7.dp).clip(CircleShape).background(color));Text(label,color=gray,fontSize=9.sp)}}
 private const val CHANNEL="momo_note_reminders"
