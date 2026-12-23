@@ -29,7 +29,13 @@ android {
     }
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            // Release builds are signed only when all signing properties are supplied.
+            // Without them, Gradle produces an unsigned QA build, never a publishable release.
+            val signingReady = !providers.gradleProperty("RELEASE_STORE_FILE").orNull.isNullOrBlank() &&
+                !providers.gradleProperty("RELEASE_STORE_PASSWORD").orNull.isNullOrBlank() &&
+                !providers.gradleProperty("RELEASE_KEY_ALIAS").orNull.isNullOrBlank() &&
+                !providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull.isNullOrBlank()
+            if (signingReady) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
         }
     }
