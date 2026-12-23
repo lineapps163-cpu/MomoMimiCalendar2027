@@ -10,10 +10,10 @@ android {
         applicationId = "com.momomimi.calendar2027"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
-    buildFeatures { compose = true }
+    signingConfigs {\n        create("release") {\n            val storePath = providers.gradleProperty("RELEASE_STORE_FILE").orNull\n            val storePass = providers.gradleProperty("RELEASE_STORE_PASSWORD").orNull\n            val alias = providers.gradleProperty("RELEASE_KEY_ALIAS").orNull\n            val keyPass = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull\n            if (!storePath.isNullOrBlank() && !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()) {\n                storeFile = file(storePath)\n                storePassword = storePass\n                keyAlias = alias\n                keyPassword = keyPass\n            }\n        }\n    }\n    buildTypes {\n        getByName("release") {\n            signingConfig = signingConfigs.getByName("release")\n            isMinifyEnabled = false\n        }\n    }\n    buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
